@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AR 命运之手｜真实 AR 塔罗</title>
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- 真实 WebAR：A-Frame + AR.js。识别 Hiro Marker 后，塔罗牌会固定在现实 marker 上。 -->
+  <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <div class="ar-filter" aria-hidden="true"></div>
+
+    <a-scene
+      id="arScene"
+      embedded
+      vr-mode-ui="enabled: false"
+      renderer="antialias: true; alpha: true; logarithmicDepthBuffer: true"
+      arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono; trackingMethod: best;"
+    >
+      <a-assets id="assets">
+        <img id="cardBack" src="./assets/card-back.svg" />
+        <img id="haloTexture" src="./assets/halo.svg" />
+        <img id="front00" src="./assets/cards/card_00.svg" />
+        <img id="front01" src="./assets/cards/card_01.svg" />
+        <img id="front02" src="./assets/cards/card_02.svg" />
+        <img id="front03" src="./assets/cards/card_03.svg" />
+        <img id="front04" src="./assets/cards/card_04.svg" />
+        <img id="front05" src="./assets/cards/card_05.svg" />
+        <img id="front06" src="./assets/cards/card_06.svg" />
+        <img id="front07" src="./assets/cards/card_07.svg" />
+        <img id="front08" src="./assets/cards/card_08.svg" />
+        <img id="front09" src="./assets/cards/card_09.svg" />
+        <img id="front10" src="./assets/cards/card_10.svg" />
+        <img id="front11" src="./assets/cards/card_11.svg" />
+      </a-assets>
+
+      <a-marker id="hiroMarker" preset="hiro" smooth="true" smoothCount="5" smoothTolerance="0.01" smoothThreshold="2">
+        <a-entity id="altarRoot" position="0 0 0">
+          <a-cylinder
+            position="0 0.005 0"
+            radius="1.05"
+            height="0.012"
+            segments-radial="96"
+            material="color: #180d2f; metalness: 0.1; roughness: 0.55; opacity: 0.74; transparent: true"
+          ></a-cylinder>
+          <a-ring
+            position="0 0.026 0"
+            rotation="-90 0 0"
+            radius-inner="0.72"
+            radius-outer="0.76"
+            segments-theta="96"
+            material="color: #e8cc7d; opacity: 0.56; transparent: true; side: double"
+          ></a-ring>
+          <a-ring
+            position="0 0.028 0"
+            rotation="-90 0 0"
+            radius-inner="0.28"
+            radius-outer="0.30"
+            segments-theta="96"
+            material="color: #8f6bff; opacity: 0.42; transparent: true; side: double"
+            animation="property: rotation; to: -90 0 360; dur: 9000; loop: true; easing: linear"
+          ></a-ring>
+          <a-sphere
+            position="0 0.20 0.42"
+            radius="0.13"
+            material="color: #cdb8ff; opacity: 0.38; transparent: true; metalness: 0.0; roughness: 0.08"
+            animation="property: position; dir: alternate; to: 0 0.25 0.42; dur: 2200; loop: true; easing: easeInOutSine"
+          ></a-sphere>
+          <a-entity id="arCards"></a-entity>
+        </a-entity>
+      </a-marker>
+      <a-entity camera></a-entity>
+    </a-scene>
+
+    <canvas id="fxCanvas" class="fx-canvas"></canvas>
+    <div class="stars" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <section id="loader" class="loader is-active" aria-label="加载中">
+      <div class="loader-card">
+        <div class="loader-orb"><span>☽</span></div>
+        <p class="loader-eyebrow">REAL AR TAROT RITUAL</p>
+        <h1>命运之手</h1>
+        <p id="loadingText">正在连接星象牌阵……</p>
+        <div class="loading-track"><i id="loadingBar"></i></div>
+        <button id="enterBtn" class="primary enter" disabled>进入 AR 占卜</button>
+      </div>
+    </section>
+
+    <section class="topbar">
+      <div>
+        <p class="eyebrow">MARKER AR · HAND GESTURE</p>
+        <h2>命运之手</h2>
+        <p id="statusText">加载完成后，请把 Hiro Marker 放入摄像头画面。</p>
+      </div>
+      <div class="counter"><span id="drawCount">0</span>/3</div>
+    </section>
+
+    <section class="guide-panel" id="guidePanel">
+      <div class="guide-icon">✦</div>
+      <div>
+        <b>真实 AR 模式</b>
+        <p>摄像头需要看见 Hiro Marker，塔罗牌会固定在现实 marker 上。用食指指向一张牌并停留 1.6 秒完成抽牌。</p>
+      </div>
+    </section>
+
+    <section class="reading-slots" aria-label="抽出的三张牌">
+      <div class="slot" data-slot="0"><span>过去</span></div>
+      <div class="slot" data-slot="1"><span>现在</span></div>
+      <div class="slot" data-slot="2"><span>未来</span></div>
+    </section>
+
+    <div id="fingerOrb" class="finger-orb" aria-hidden="true">
+      <span></span>
+      <b id="holdLabel"></b>
+    </div>
+
+    <dialog id="resultDialog" class="result-dialog">
+      <button id="closeResult" class="close" aria-label="关闭">×</button>
+      <p class="result-eyebrow">三牌解读</p>
+      <h2 id="resultTitle">你的 AR 塔罗牌阵</h2>
+      <div id="resultCards" class="result-cards"></div>
+      <p id="resultMeaning" class="result-meaning"></p>
+      <button id="againBtn" class="primary small">重新占卜</button>
+    </dialog>
+
+    <div class="controls">
+      <button id="demoBtn" class="secondary">演示抽三张</button>
+      <button id="mirrorBtn" class="secondary">镜像手势：开</button>
+      <button id="resetBtn" class="secondary">重置</button>
+    </div>
+
+    <div id="debugBadge" class="debug-badge">等待进入</div>
+  </main>
+
+  <!-- 手势识别：读取 AR.js 的摄像头画面，不额外显示摄像头。 -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1000" viewBox="0 0 620 1000">
+<defs>
+  <linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#211044"/><stop offset=".48" stop-color="#0b071d"/><stop offset="1" stop-color="#3c205f"/></linearGradient>
+  <radialGradient id="r" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="#8c63ff" stop-opacity=".75"/><stop offset=".5" stop-color="#221044" stop-opacity=".45"/><stop offset="1" stop-color="#06030f"/></radialGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="stars" width="86" height="86" patternUnits="userSpaceOnUse"><circle cx="9" cy="12" r="2" fill="#ffe8a2" opacity=".65"/><circle cx="55" cy="38" r="1.5" fill="#fff" opacity=".55"/><circle cx="34" cy="72" r="1.4" fill="#cdb8ff" opacity=".55"/></pattern>
+</defs>
+<rect width="620" height="1000" rx="58" fill="url(#g)"/>
+<rect x="28" y="28" width="564" height="944" rx="42" fill="url(#r)" stroke="#e7c36d" stroke-width="8"/>
+<rect x="54" y="54" width="512" height="892" rx="32" fill="url(#stars)" opacity=".65" stroke="#7f5bea" stroke-width="2"/>
+<g fill="none" stroke="#e7c36d" stroke-width="5" opacity=".9">
+  <path d="M310 138 C392 220 392 350 310 432 C228 350 228 220 310 138Z"/>
+  <path d="M310 568 C392 650 392 780 310 862 C228 780 228 650 310 568Z"/>
+  <circle cx="310" cy="500" r="148"/>
+  <circle cx="310" cy="500" r="96"/>
+  <path d="M158 500h304M310 348v304" opacity=".55"/>
+</g>
+<g filter="url(#glow)">
+  <circle cx="310" cy="500" r="56" fill="#111" opacity=".25"/>
+  <text x="310" y="523" text-anchor="middle" font-family="Georgia, serif" font-size="104" fill="#ffe8a2">☽</text>
+</g>
+<text x="310" y="105" text-anchor="middle" font-family="Georgia, serif" font-size="36" letter-spacing="16" fill="#ffe8a2">TAROT</text>
+<text x="310" y="920" text-anchor="middle" font-family="Georgia, serif" font-size="28" letter-spacing="10" fill="#cdb8ff">FATE HAND</text>
+</svg>
